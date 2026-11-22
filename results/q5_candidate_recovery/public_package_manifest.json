@@ -1,0 +1,29 @@
+{
+  "archive": "q5_improved_submission.zip",
+  "archive_sha256": "70ca4162771c07406be1c2288448d6b43c936dc7572fda3d13716819f2661251",
+  "files": {
+    "submission.py": "3ec2651cfebc4ad057629661bf584063e21e1cf70c459ad3b508a7e60f0dda20",
+    "lander/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lander/challenge.py": "7aaff26d3687fb21bc8e8c48b43b6e73d8307586f49b56435818c4665618d1fb",
+    "lander/controllers.py": "3bd5ca18326db1b6fef50d303fb20adbb9271104dfe311608fc4a76ac25bed0d",
+    "lander/env.py": "b67b18ac25c696ea94877d5e873be37a4a202fb5e9fac472791819bb3cb56887",
+    "lander/evaluate.py": "07c6c23de42b504c512542902188fab3ad37a99eb715cdf28561b47d437ac0dc",
+    "lander/geometry.py": "0da65d6f2f910a2848dcf654a9d47efd6db0eed554dc7573ea6c102c8d3400af",
+    "lander/lcvx.py": "d265e7ee626c54d3ebb04a84ed078b21e1eec0cbe25b0020bb33304661757e33",
+    "lander/model.py": "0ed4e8123857fdfa1b265bdda54371cf4de2df188cfb25d82cc7da5dbcd5e4c9",
+    "lander/nonconvex.py": "c4b4b6a96fd5eb3a6a7b6c5b053f34712dec9f1ea4b7cbbe6f8adbd11345c3c7",
+    "lander/params.py": "f815b188099d4cf5c15e2762e9411213929c9b2ce9fb4e9fa82abd1431886c49",
+    "lander/plot.py": "97c223ed86ff5d01bfd140cb8a82bd920363cacc123cea20f619a4f4b1c5dffc",
+    "lander/pointmass.py": "eedd7b47424b715b9ea724e100d5d0caee42e1b09295cb05e7cfea5d78df3728",
+    "lander/scenarios.py": "ae28c8f175fd64547a1ff6a3f66d0eab2217886b824f3633d091ffdf94d74797",
+    "lander/style.py": "c5dca400d5eb837694dda5b21de0a7f23de7baf964c6f45bcf42a80d9957c2e1",
+    "lander/wind.py": "71a752ec70ef8ca8fcbc52d5d5fbc2d1895584b9f72428db94edb9624c97dc37"
+  },
+  "command": "python -m lander.evaluate --policy submission.py --split public --processes 2",
+  "tested_from": "fresh extraction containing only the archive sources",
+  "result": "public_package.json",
+  "score": 77.26180786290206,
+  "mean_policy_ms": 4.021239350781718,
+  "max_episode_mean_policy_ms": 6.827636453129662,
+  "source_frozen_before_public_evaluation": true
+}

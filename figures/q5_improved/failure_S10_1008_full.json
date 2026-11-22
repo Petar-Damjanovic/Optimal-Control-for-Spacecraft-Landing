@@ -1,0 +1,38 @@
+{
+  "reference_episode": {
+    "scenario": "S10",
+    "seed": 1008,
+    "outcome": "out",
+    "score": -26.452987339794394,
+    "fuel": 5.290597467958879,
+    "side_fuel": 1.1898518006299708,
+    "fuel_left": 0.3767522025632879,
+    "steps": 406,
+    "t": 8.119999999999916,
+    "vy_td": NaN,
+    "vx_td": NaN,
+    "x_td": NaN,
+    "policy_ms": 6.827636453129662
+  },
+  "replay_episode": {
+    "scenario": "S10",
+    "seed": 1008,
+    "outcome": "out",
+    "score": -26.452982136516123,
+    "fuel": 5.290596427303225,
+    "side_fuel": 1.189855180928543,
+    "fuel_left": 0.3767522858157401,
+    "steps": 406,
+    "t": 8.119999999999916,
+    "vy_td": NaN,
+    "vx_td": NaN,
+    "x_td": NaN,
+    "policy_ms": 7.19066625631591
+  },
+  "accepted_plans": 34,
+  "solves": 80,
+  "rejected_candidates": 1,
+  "maximum_recorded_tracking_error_m": 0.05202220235996576,
+  "maximum_abs_tilt_rad": 0.49362799525260925,
+  "note": "The plotted trajectory is an independent replay. Contact and physics values may differ slightly from the recorded episode; both outcomes matched. Plans end at the approach gate."
+}

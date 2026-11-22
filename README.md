@@ -180,6 +180,84 @@ run or inspect B2.
 
 ### Question 5: challenge evaluation
 
+`submission.py` is the Q5 entrypoint; its implementation is
+`lander/challenge.py`. It uses the Q3 SOCP and Q4 attitude/throttle components
+without changing their defaults, the provided simulators, or the evaluator.
+The same public-geometry/state-dependent policy is used on all ten scenarios.
+
+The controller combines footprint-inflated visibility routing,
+sequential convex separating constraints, known wind/shear and gust estimation,
+thrust smoothing, a convex barrier safety filter, and an alignment/descent
+controller. It uses the engine-off convex hull and realizes subminimum average
+thrust with legal pulses. The uncertainty clearance is based on a finite
+reaction-time acceleration envelope. The improved version uses 1.65 times the
+stated gust standard deviation, raised to 3 times in a narrow approach corridor identified
+from public geometry. These are local design margins, not guaranteed bounds
+over an entire Gaussian flight. It descends faster inside a clear corridor,
+targets the pad centre when a direct horizontal path is clear, and returns
+from terminal descent to alignment if a gust carries it out of the corridor.
+Soft safety slacks, approximate attitude/shear models and discrete-time actuation mean this is not
+a certified whole-episode collision guarantee.
+
+Run reproducible component ablations on at least 20 training seeds per map:
+
+```powershell
+$env:OMP_NUM_THREADS = "1"
+$env:MKL_NUM_THREADS = "1"
+$env:OPENBLAS_NUM_THREADS = "1"
+python run_q5.py --split train --n 20 --variant all --processes 4 --output results/q5_candidate_recovery
+python run_q5.py --split validation --n 20 --processes 4 --output results/q5_candidate_recovery
+python run_q5.py --split train --n 30 --seed-start 400 --processes 4 --output results/q5_holdout_reproduced
+```
+
+The training batch uses seeds 0--19; the separate validation batch uses
+100--119, also from the allowed training pool. Each JSON records its seeds,
+policy hashes, execution settings, all episode records and the official
+per-scenario score/success/hazard/runtime summaries. The ablations disable
+uncertainty tightening or rock/no-fly-zone avoidance one at a time. Terrain
+and vehicle footprint handling are retained. Private leaderboard seeds are
+never used or accessed. Freeze the policy before evaluating the public split.
+
+`python plot_q5.py --run results/q5_candidate_recovery/public_package.json --output figures/q5_improved` replays a recorded failure
+with the matching policy version and plots the planned versus flown motion.
+It saves the numerical trajectories and replay details along with PDF/PNG
+figures. It does not change the policies or the official evaluator.
+
+Build the upload with `python package_q5.py`. This writes
+`output/submissions/q5_improved_submission.zip`, containing only `submission.py`
+and the complete Python source in `lander/`; it excludes experiments, plots,
+PPO weights, tests, report tooling, caches and credentials. A separate manifest
+records the source and archive hashes. Extract the ZIP into a fresh folder and
+run the public evaluation there before uploading.
+
+Frozen candidate, evaluated using the exact upload ZIP:
+
+| Batch | Episodes | Success | Hazard | Mean score |
+|---|---:|---:|---:|---:|
+| Full, training 0--19 | 200 | 200/200 | 0 | 77.92 |
+| No uncertainty tightening, same seeds | 200 | 200/200 | 0 | 78.51 |
+| No rock/zone avoidance, same seeds | 200 | 122/200 | 78 | 28.71 |
+| Full, validation 100--119 | 200 | 200/200 | 0 | 77.95 |
+| Full, independent training holdout 400--429 | 300 | 300/300 | 0 | 77.88 |
+| Full, public split from extracted ZIP | 100 | 99/100 | 0 | 77.26 |
+
+The improved package averaged 4.02 ms per step locally; its slowest episode
+averaged 6.83 ms. The one public failure was an S10 exit through the right map
+boundary with fuel remaining. Its planned and replayed trajectories are in
+`figures/q5_improved/failure_S10_1008_full.pdf`; the physical replay can differ
+slightly from the recorded episode. The soft safety filter does not formally
+guarantee rigid-body tracking or map containment. The no-tightening ablation
+scored slightly higher on the tested training seeds, without a hazard
+difference there; the added margin has no demonstrated aggregate safety benefit
+in that batch. Narrow-corridor clearance is kept as a design buffer for rarer
+disturbances.
+
+`python run_q5.py --summarize --output results/q5_candidate_recovery` regenerates
+the improved per-scenario comparison. Its `experiment.json` and
+`public_package_manifest.json` bind the results to the archive SHA256. The
+current source was frozen before the final public package test; private seeds
+were not accessed.
+
 ```
 # Question 5: train seeds (as many as you like) and the public seeds of the leaderboard
 python -m lander.evaluate --policy submissions/submission_template.py --split train --n 20
