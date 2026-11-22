@@ -1,0 +1,249 @@
+{
+  "question": "3.3",
+  "N": 40,
+  "n_grid": 25,
+  "time_tolerance_s": 0.02,
+  "certificate_relative_tolerance": 0.0001,
+  "simulation_substeps": 40,
+  "reference_error_time_tolerance_s": 0.0002,
+  "reference_errors": {
+    "17": {
+      "d_star_m": 1.8228505511467847,
+      "time_s": 3.78607599974807,
+      "certified": true
+    },
+    "18": {
+      "d_star_m": 0.8070438573142057,
+      "time_s": 3.104929886281621,
+      "certified": true
+    },
+    "19": {
+      "d_star_m": 1.2365929793621617,
+      "time_s": 3.3329531932667043,
+      "certified": true
+    }
+  },
+  "cases": [
+    [
+      -6.87,
+      9.094,
+      0.605,
+      -2.599,
+      0.701
+    ],
+    [
+      -2.789,
+      7.948,
+      -0.597,
+      -2.381,
+      0.398
+    ],
+    [
+      5.71,
+      8.495,
+      -1.142,
+      -2.289,
+      0.546
+    ],
+    [
+      6.497,
+      11.726,
+      -2.208,
+      -2.069,
+      0.396
+    ],
+    [
+      6.028,
+      7.138,
+      -1.203,
+      -0.449,
+      0.622
+    ],
+    [
+      3.271,
+      8.299,
+      0.963,
+      -0.281,
+      0.371
+    ],
+    [
+      -4.834,
+      10.091,
+      0.878,
+      -0.711,
+      0.584
+    ],
+    [
+      -3.438,
+      11.772,
+      2.779,
+      -2.305,
+      0.708
+    ],
+    [
+      -4.471,
+      7.526,
+      1.916,
+      -1.288,
+      0.631
+    ],
+    [
+      -5.819,
+      8.082,
+      0.94,
+      -1.652,
+      0.581
+    ],
+    [
+      7.516,
+      10.901,
+      -0.065,
+      -0.712,
+      0.593
+    ],
+    [
+      -6.775,
+      10.246,
+      1.784,
+      -1.738,
+      0.587
+    ],
+    [
+      7.491,
+      11.755,
+      -1.67,
+      -2.962,
+      0.646
+    ],
+    [
+      2.343,
+      9.714,
+      -2.51,
+      -1.117,
+      0.493
+    ],
+    [
+      -6.363,
+      10.065,
+      -0.997,
+      -2.445,
+      0.511
+    ],
+    [
+      -5.659,
+      9.41,
+      2.234,
+      -1.782,
+      0.778
+    ],
+    [
+      2.674,
+      9.716,
+      0.648,
+      -2.879,
+      0.697
+    ],
+    [
+      -6.0,
+      9.0,
+      -6.0,
+      0.0,
+      0.176
+    ],
+    [
+      6.0,
+      9.0,
+      4.0,
+      -1.0,
+      0.149
+    ],
+    [
+      -5.0,
+      8.0,
+      -5.0,
+      0.0,
+      0.155
+    ]
+  ],
+  "versions": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "cvxpy": "1.9.3",
+    "clarabel": "0.11.1",
+    "matplotlib": "3.10.6"
+  },
+  "python": "3.13.9",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "notes": [
+    "Official landing checks touchdown position/speed; actuator violations are separate fields.",
+    "Both modes use the same certified reference d_star for unreachable-case scoring.",
+    "Guidance times include fuel search and any fallback, excluding simulation, diagnostics and reference setup.",
+    "The fuel planner is reused across cases within each mode; the first case includes its compilation."
+  ],
+  "uncertified": {
+    "cases": 20,
+    "plans_found": 20,
+    "official_landed": 20,
+    "certified_plans": 3,
+    "lossy_cases": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      15,
+      16,
+      17,
+      19
+    ],
+    "mean_fuel_kg": 0.13990995602461717,
+    "total_fuel_kg": 2.7981991204923435,
+    "max_sampled_thrust_violation_N": 5.841257262086941,
+    "max_sampled_glide_violation_m": 0.002706266229070664,
+    "max_relative_gap": 0.13393787349368722,
+    "total_guidance_time_s": 5.140209499993944,
+    "median_guidance_time_s": 0.2318602000013925,
+    "max_guidance_time_s": 0.4268998999905307
+  },
+  "certified": {
+    "cases": 20,
+    "plans_found": 20,
+    "official_landed": 20,
+    "certified_plans": 20,
+    "lossy_cases": [],
+    "mean_fuel_kg": 0.1452964749560711,
+    "total_fuel_kg": 2.905929499121422,
+    "max_sampled_thrust_violation_N": 0.03514065147407308,
+    "max_sampled_glide_violation_m": 0.002093730239379532,
+    "max_relative_gap": 9.777189924994292e-05,
+    "total_guidance_time_s": 5.020858699994278,
+    "median_guidance_time_s": 0.22197289999894565,
+    "max_guidance_time_s": 0.42363610000757035
+  },
+  "lossy_example": {
+    "case": 4,
+    "selection": "largest thrust violation in the supplied uncertified simulation",
+    "node_of_max_relative_gap": 13,
+    "relative_gap": 0.13391572801550036,
+    "u_m_s2": [
+      0.08604875188791938,
+      7.403358109919246
+    ],
+    "sigma_m_s2": 8.548657910161667,
+    "tilt_constraint_residual_m_s2": 3.191456452000807e-06,
+    "lossy_nodes": [
+      13
+    ],
+    "min_simulated_thrust_N": 37.65874273791306,
+    "thrust_violation_N": 5.841257262086941
+  },
+  "errors": []
+}

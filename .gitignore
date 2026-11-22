@@ -5,6 +5,13 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Independent Overleaf clone (its source has a separate Git history)
+/report/
+
+# Local report builds and review renders
+/output/
+/tmp/
+
 # Local credentials and environment settings
 .env
 .env.*

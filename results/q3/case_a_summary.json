@@ -1,0 +1,193 @@
+{
+  "question": "3.1",
+  "case": "A",
+  "N": 40,
+  "x0": [
+    -6.0,
+    10.0,
+    -2.0,
+    -1.0
+  ],
+  "m0_kg": 5.3,
+  "g_m_s2": -10.0,
+  "gamma_deg": 45.0,
+  "theta_max_deg": 30.0,
+  "rho1_N": 43.5,
+  "rho2_N": 87.0,
+  "time_of_flight_s": 2.905433182352464,
+  "planned_fuel_kg": 0.15555035446646048,
+  "certified": true,
+  "certificate_relative_tolerance": 0.0001,
+  "max_relative_relaxation_gap": 5.508514204656616e-06,
+  "search_wall_time_s": 0.26823929999955,
+  "search_evaluations": 37,
+  "nodal_residuals": {
+    "position_dynamics_m": 1.5516660005487903e-10,
+    "velocity_dynamics_m_s": 2.1287321905205658e-10,
+    "log_mass_dynamics": 4.352972171876206e-07,
+    "initial_position_m": 1.1385736797819845e-10,
+    "initial_velocity_m_s": 2.2114343689594307e-10,
+    "initial_log_mass": 8.219773572903932e-08,
+    "terminal_position_m": 1.1457876382812363e-10,
+    "terminal_velocity_m_s": 9.997080711332743e-11,
+    "thrust_soc_m_s2": 0.0,
+    "taylor_lower_m_s2": 0.0,
+    "taylor_upper_m_s2": 0.0,
+    "log_mass_lower": 8.219773572903932e-08,
+    "log_mass_upper": 4.1316623677900566e-08,
+    "dry_mass_kg": 0.0,
+    "tilt_m_s2": 0.0,
+    "glide_slope_m": 0.0,
+    "physical_thrust_lower_N": 0.0,
+    "physical_thrust_upper_N": 0.0
+  },
+  "versions": {
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "cvxpy": "1.9.3",
+    "clarabel": "0.11.1",
+    "matplotlib": "3.10.6"
+  },
+  "python": "3.13.9",
+  "platform": "Windows-11-10.0.26100-SP0",
+  "simulations": [
+    {
+      "mode": "accel",
+      "final_position_error_m": 1.0585100460982778e-08,
+      "final_velocity_error_m_s": 2.009488782617498e-09,
+      "fuel_kg": 0.15555505358315447,
+      "sampled_thrust_violation_N": 0.023099078933370265,
+      "sampled_glide_violation_m": 0.0
+    },
+    {
+      "mode": "thrust",
+      "final_position_error_m": 0.012115967984930948,
+      "final_velocity_error_m_s": 0.012951241070756004,
+      "fuel_kg": 0.15562018443468162,
+      "sampled_thrust_violation_N": 0.0,
+      "sampled_glide_violation_m": 0.0018317061601025586
+    }
+  ],
+  "solver_comparison": {
+    "N": 20,
+    "fixed_time_s": 2.905433182352464,
+    "slsqp_seed": 0,
+    "runs": [
+      {
+        "method": "SOCP first solve",
+        "run": 0,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15567080683853263,
+        "time_s": 0.024417299995548092
+      },
+      {
+        "method": "SOCP cached solve",
+        "run": 0,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15567082363610663,
+        "time_s": 0.005541299993637949
+      },
+      {
+        "method": "SLSQP",
+        "run": 0,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15660732409257072,
+        "time_s": 20.446439266204834
+      },
+      {
+        "method": "SLSQP",
+        "run": 1,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15595762546776637,
+        "time_s": 8.571896314620972
+      },
+      {
+        "method": "SLSQP",
+        "run": 2,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15688630263652392,
+        "time_s": 16.978235960006714
+      },
+      {
+        "method": "SLSQP",
+        "run": 3,
+        "converged": false,
+        "feasible": true,
+        "fuel_kg": 0.15676447942197402,
+        "time_s": 21.367522954940796
+      },
+      {
+        "method": "SLSQP",
+        "run": 4,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15837920895514213,
+        "time_s": 15.870879411697388
+      },
+      {
+        "method": "SLSQP",
+        "run": 5,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15641967942702983,
+        "time_s": 12.305205583572388
+      },
+      {
+        "method": "SLSQP",
+        "run": 6,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15701491174211046,
+        "time_s": 17.038620948791504
+      },
+      {
+        "method": "SLSQP",
+        "run": 7,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15664264527254623,
+        "time_s": 5.180906295776367
+      },
+      {
+        "method": "SLSQP",
+        "run": 8,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15677247498815383,
+        "time_s": 10.969086647033691
+      },
+      {
+        "method": "SLSQP",
+        "run": 9,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15754296204337148,
+        "time_s": 10.60300087928772
+      },
+      {
+        "method": "SLSQP",
+        "run": 10,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15740682022067265,
+        "time_s": 10.439077377319336
+      },
+      {
+        "method": "SLSQP",
+        "run": 11,
+        "converged": true,
+        "feasible": true,
+        "fuel_kg": 0.15584032873040865,
+        "time_s": 8.56730031967163
+      }
+    ],
+    "slsqp_converged": 11,
+    "slsqp_feasible": 12,
+    "note": "SOCP first solve includes CVXPY compilation; cached solve reuses it. SLSQP uses the supplied force-hold discretization. Compare reported kg, not internal scaled objectives. Neither time includes the flight-time search."
+  }
+}

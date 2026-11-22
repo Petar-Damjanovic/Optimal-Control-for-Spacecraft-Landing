@@ -110,27 +110,38 @@ class LanderSOCP:
         # drift caused by a known horizontal wind on each interval (Phase 3); zero unless solve() receives a wind
         drift_v = cp.reshape(self.dvx, (N, 1), order="C") @ e1      # rows (dt w_k, 0)
         drift_r = cp.reshape(self.dpx, (N, 1), order="C") @ e1      # rows (dt^2/2 w_k, 0)
-        # TODO (Question 3.1): the list `cons`: initial state (self.x0, self.zinit); dynamics of Question 2.1 written with `acc`, `drift_v`, `drift_r`; relaxation ||u_k|| <= sigma_k; Taylor bounds (with the variable `dz` = z - z0, which keeps the problem DPP); mass bounds zlo <= z <= zhi and z_N >= ln(m_dry); tilt cone; glide slope y_k - y_N >= tan(gamma) |x_k - x_N| for k = glide_from, ..., N. Then the fuel expression `fuel` = dt * sum(sigma)
-        raise NotImplementedError("Question 3.1")
+        cons = [r[0] == self.x0[:2], v[0] == self.x0[2:], z[0] == self.zinit,
+                r[1:] == r[:-1] + self.dt * v[:-1] + 0.5 * self.dt2 * acc + drift_r,
+                v[1:] == v[:-1] + self.dt * acc + drift_v,
+                z[1:] == z[:-1] - self.adt * s,
+                cp.norm(u, axis=1) <= s,
+                dz == z[:-1] - self.z0,
+                cp.multiply(self.a1, 1.0 - dz + 0.5 * cp.square(dz)) <= s,
+                s <= cp.multiply(self.a2, 1.0 - dz),
+                z >= self.zlo, z <= self.zhi, z[N] >= np.log(p.m_dry),
+                u[:, 1] >= np.cos(np.radians(theta_max_deg)) * s]
+        # Two affine inequalities avoid extra cones and expose the glide-slope duals.
+        dx = r[glide_from:, 0] - r[N, 0]
+        dy = r[glide_from:, 1] - r[N, 1]
+        self.glide = [dy >= self.tg * dx, dy >= -self.tg * dx]
+        cons += self.glide
+        fuel = self.dt * cp.sum(s)
         err = cp.abs(r[N, 0] - self.xt)              # horizontal landing error |x_N - x_target| (the target is 0)
         if terminal == "ground":
-            # TODO (Question 3.1): touchdown at rest, y_N = 0 and v_N = 0 (append them to `cons`)
-            raise NotImplementedError("Question 3.1")
+            cons += [r[N, 1] == 0.0, v[N] == 0.0]
         else:                                        # approach gate above the pad (provided; used from Question 4 on)
             cons += [r[N, 1] == y_gate, v[N, 0] == 0.0, v[N, 1] == -v_gate]
         if mode == "fuel":
             if terminal == "ground":
-                # TODO (Question 3.1): land at the target, x_N = x_target (`self.xt`, which is 0) (append it to `cons`)
-                raise NotImplementedError("Question 3.1")
+                cons += [r[N, 0] == self.xt]
             else:
                 cons += [err <= x_tol]
             obj = fuel
         elif mode == "error":
-            # TODO (Question 3.2): the objective `obj`, the landing error `err`
-            raise NotImplementedError("Question 3.2")
+            obj = err
         elif mode == "fuel_with_error_bound":
-            # TODO (Question 3.2): the objective `obj` (the fuel) and the bound `err` <= `self.dmax` (append it to `cons`)
-            raise NotImplementedError("Question 3.2")
+            cons += [err <= self.dmax]
+            obj = fuel
         else:
             raise ValueError(mode)
         # ---------------- extensions used in Question 5 (hazards, trust region, approach cone, map)
@@ -167,8 +178,15 @@ class LanderSOCP:
         dt = tgo / N
         t = np.arange(N + 1) * dt
         rho1, rho2 = p.rho1, self.thrust_frac * p.rho2
-        # TODO (Question 3.1): set the values of every horizon-dependent parameter: dt, dt2 (= dt^2), adt (= alpha dt), z0, a1, a2, zlo, zhi at the times t_k (use the local rho1, rho2: rho2 includes the factor thrust_frac)
-        raise NotImplementedError("Question 3.1")
+        if not np.isfinite(tgo) or tgo <= 0 or not np.isfinite(m0) or m0 <= 0:
+            raise ValueError("time of flight and initial mass must be finite and positive")
+        mass_lo, mass_hi = m0 - p.alpha * rho2 * t, m0 - p.alpha * rho1 * t
+        if np.any(mass_lo <= 0) or np.any(mass_hi <= 0):
+            raise ValueError("time of flight makes the reference mass nonpositive")
+        self.dt.value, self.dt2.value, self.adt.value = dt, dt * dt, p.alpha * dt
+        self.zlo.value, self.zhi.value = np.log(mass_lo), np.log(mass_hi)
+        self.z0.value = self.zlo.value[:-1]
+        self.a1.value, self.a2.value = rho1 / mass_lo[:-1], rho2 / mass_lo[:-1]
         self.zinit.value = np.log(m0)
         return t
 
@@ -253,12 +271,53 @@ def solve_min_fuel(prob, x0, m0=None, n_grid=25, tol=0.02, certify=True):
     """Coarse grid over [t_min, t_max], then golden section around the best feasible grid point.
     With certify=True, a solution whose relaxation gap is not zero counts as infeasible: we search
     over CERTIFIED (lossless) solutions only. Returns (best LanderSolution or None, evaluations)."""
-    # TODO (Question 3.1): coarse grid of n_grid points on tgo_bounds, then golden_section around the best grid point; with certify=True, a tgo whose solution fails is_lossless counts as infeasible (infinite fuel); return (best solution or None, sorted list of (tgo, fuel))
-    raise NotImplementedError("Question 3.1")
+    return _search_time(prob, x0, m0, n_grid, tol, certify, lambda sol: sol.fuel)
+
+
+def _search_time(prob, x0, m0, n_grid, tol, certify, objective):
+    """Shared coarse-grid / golden-section search for fuel or landing error."""
+    if n_grid < 3 or tol <= 0 or not np.isfinite(tol):
+        raise ValueError("search requires n_grid >= 3 and a finite positive tolerance")
+    a, b = tgo_bounds(prob.p, x0, m0)
+    if b < a:
+        return None, []
+    evaluations = {}
+    best = None
+    best_value = np.inf
+
+    def evaluate(tgo):
+        nonlocal best, best_value
+        tgo = float(tgo)
+        if tgo not in evaluations:
+            sol = prob.solve(x0, tgo, m0)
+            accepted = sol is not None and sol.feasible and (not certify or is_lossless(sol))
+            value = objective(sol) if accepted else np.inf
+            evaluations[tgo] = value
+            if accepted and value < best_value:
+                best, best_value = sol, value
+        return evaluations[tgo]
+
+    grid = np.linspace(a, b, n_grid)
+    values = [evaluate(tgo) for tgo in grid]
+    if best is not None:
+        i = int(np.argmin(values))
+        # Retain the best coarse solution even if refinement finds no better plan.
+        golden_section(evaluate, grid[max(0, i - 1)], grid[min(n_grid - 1, i + 1)], tol=tol)
+    return best, sorted(evaluations.items())
 
 
 def solve_min_landing_error(p, x0, m0=None, N=40, g=-10.0, n_grid=25, tol=0.02, certify=True, **kw):
     """Two-stage guidance of Blackmore et al. (2010) for targets that cannot be reached:
     stage 1 finds d* = min over tgo of the landing error; stage 2 minimizes the fuel with error <= d*."""
-    # TODO (Question 3.2): stage 1: LanderSOCP with mode='error' and the same search as solve_min_fuel (landing error instead of fuel); stage 2: LanderSOCP with mode='fuel_with_error_bound', dmax = d_star + 1 mm, solved at the best tgo; return (solution, d_star, sorted list of (tgo, error))
-    raise NotImplementedError("Question 3.2")
+    stage1 = LanderSOCP(p, N, g, mode="error", **kw)
+    closest, evaluations = _search_time(stage1, x0, m0, n_grid, tol, certify,
+                                        lambda sol: sol.landing_error)
+    if closest is None:
+        return None, np.inf, evaluations
+    d_star = closest.landing_error
+    stage2 = LanderSOCP(p, N, g, mode="fuel_with_error_bound", **kw)
+    stage2.dmax.value = d_star + 1e-3  # 1 mm margin preserves numerical feasibility.
+    sol = stage2.solve(x0, closest.tgo, m0)
+    if sol is None or not sol.feasible or (certify and not is_lossless(sol)):
+        return None, d_star, evaluations
+    return sol, d_star, evaluations

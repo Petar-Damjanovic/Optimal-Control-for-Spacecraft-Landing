@@ -32,12 +32,111 @@ pip install -r requirements.txt
 Every place where you must write code raises `NotImplementedError` with the number of the question (for example `"Question 3.1"` or `"Question 4"`). The questions build on each
 other: the controllers of Question 4 use your convex problem of Question 3.
 
-## Running things
+## Reproducing Question 3
+
+Run these commands from the project root, where `run_q3.py`, `plot_q3.py` and
+`lander/` sit next to one another. Q3 only needs `requirements-q3.txt`; it does
+not require Box2D or the PPO dependencies. The saved experiments used Python
+3.13.9; exact numerical package versions are pinned and recorded in the JSON
+summaries. Solve times depend on the computer and are retained from the original
+runs, rather than replaced when regenerating plots.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-q3.txt
+.\.venv\Scripts\python.exe run_q3.py --case all
+.\.venv\Scripts\python.exe plot_q3.py --case all
+```
+
+On Linux/macOS, use `.venv/bin/python` instead of `.venv\Scripts\python.exe`.
+`--case a`, `--case b` and `--case b1` select individual experiments. Use
+`run_q3.py --output path` and `plot_q3.py --results path --output path` to write
+a new run without replacing the saved reference data. Plotting reads saved data
+and performs no optimization or LaTeX generation.
+
+### Q3.1: minimum-fuel guidance
+
+`lander/lcvx.py` implements the supplied TODOs for the DPP-compliant SOCP,
+time-dependent parameters and coarse-grid/golden-section time search.
+`scripts/run_q3.py` runs Case A with N=40, 25 coarse flight times, a 0.02 s
+refinement tolerance and the relative-gap certificate at 1e-4. It simulates both
+provided actuation modes, saves fuel on the same 25-point grid plus the selected
+optimum, and compares N=20 SOCP solves against the supplied SLSQP baseline at
+the same fixed flight time. SLSQP uses 12 initial thrust sequences with seed 0.
+
+The Case A figure contains the trajectory and glide cone, nodal physical thrust
+and both limits, the relaxation gap, and fuel versus flight time. The recorded
+reference is approximately 2.9054 s and 155.55 g of planned fuel. The comparison
+reports common physical fuel units, first/cached SOCP solves and all SLSQP runs;
+its timings exclude the time search. The supplied baseline and SOCP use different
+interval discretizations, so their small fuel difference is not an exact
+continuous-time global-optimality gap.
+
+### Q3.2: minimum-landing-error guidance
+
+Case B starts at (-6, 9) m with velocity (-6, 0) m/s and 0.17 kg of fuel.
+The runner searches for a pad-center plan with certification filtering disabled
+and evaluates another 121 flight times. These failed sampled solves are numerical
+evidence of infeasibility, rather than a proof over every continuous horizon.
+
+Stage 1 minimizes horizontal miss over flight time; Stage 2 fixes that selected
+time and minimizes fuel with miss at most d_star + 1 mm. Both retain ground,
+zero terminal velocity and the glide cone anchored at the actual touchdown.
+This experiment uses a 0.0002 s refinement tolerance (our numerical choice;
+the planner default remains 0.02 s) and checks search sensitivity with a 65-point
+grid. The reference is d_star=2.490315 m, t=3.643069 s and Stage 2 fuel=169.992 g.
+The actual Stage 2 miss includes the allowed 1 mm margin.
+
+### Q3.3: Benchmark B1
+
+`scripts/benchmark_q3.py` calls the unchanged supplied `run_b1` on all 20 cases,
+first with certification disabled and then enabled. Each case attempts minimum
+fuel, falling back to the two-stage planner if no accepted pad plan is found.
+Both modes use N=40, 25 coarse times and 0.02 s refinement. Cases 17?19 share
+certified reference errors computed with 0.0002 s refinement for identical
+landing-success thresholds.
+
+The supplied landing flag checks position and velocity separately from thrust
+and glide violations. Its acceleration-mode simulator applies T=m*u even below
+the engine minimum. Consequently, 20/20 simulated landings with certification
+disabled can coexist with lossy, physically inadmissible thrust. The saved run
+has 17 such plans; with certification enabled all 20 pass the relative-gap test.
+Small between-node violations remain recorded. Guidance timing includes search
+and fallback, excluding simulation and reference setup; the first case includes
+compilation. The illustrated lossy case is case 4, selected by the largest
+thrust violation in the supplied uncertified simulation.
+
+### Saved results and figures
+
+| Files in `results/q3/` | Contents |
+|---|---|
+| `case_a_summary.json`, `case_a.npz` | settings, versions, optimum, nodal residuals, both simulator trajectories and solver comparison |
+| `case_a_search.csv`, `case_a_fuel_profile.csv` | time-search evaluations and plotted fuel samples |
+| `case_a_simulation.csv`, `case_a_solver_comparison.csv` | terminal errors, physical violations and all matched solver runs |
+| `case_b_summary.json`, `case_b.npz` | both optimization stages, chosen tolerance, search comparison and simulation |
+| `case_b_search.csv`, `case_b_pad_sweep.csv` | minimum-error search and numerical pad-center infeasibility sweep |
+| `b1_certified.csv`, `b1_uncertified.csv` | all 20 official B1 results per mode, certificates, physical violations, fuel and timings |
+| `b1_summary.json`, `b1_trajectories.npz`, `b1_searches.csv` | settings/reference errors, aggregate results, all planned/simulated trajectories and search evaluations |
+
+The scientific plotting implementation is `scripts/plot_q3.py`, called through
+`plot_q3.py`. It produces PDF figures and PNG previews in `figures/q3/`, including
+`q3_case_a_report` and `q3_b1_report_column`, the figures used for Q3. The saved
+reference PDFs are included. The B1 certificate plot uses separate dots for each
+case; the force-geometry panel explains the relaxed cap. No report-building
+scripts or LaTeX dependencies are needed to regenerate these figures.
+
+The written report is maintained separately in the Overleaf project.
+
+## Running later questions
+
+```powershell
+# Benchmark B2 (Question 4), after implementing the controller TODOs
+python -m lander.evaluate --policy lander.controllers:make_cascade --benchmark b2 --n 100
+```
+
+### Question 5: challenge evaluation
 
 ```
-# Benchmark B2 (Question 4), 100 seeds per condition
-python -m lander.evaluate --policy lander.controllers:make_cascade --benchmark b2 --n 100
-
 # Question 5: train seeds (as many as you like) and the public seeds of the leaderboard
 python -m lander.evaluate --policy submissions/submission_template.py --split train --n 20
 python -m lander.evaluate --policy submissions/submission_template.py --split public
@@ -54,8 +153,63 @@ wind arrow, the fuel gauge and the pad. Use `--gif my_folder` to choose another 
 A policy is a Python file with a function `make_policy(spec)` that returns an object with the methods `reset()`
 and `act(obs, info)`. You may only use `obs`, `info["state"]`, `info["t"]` and `spec`.
 
-## Leaderboard
+## Team registration and Question 5 submission
 
-Zip your `submission.py` (and any helper modules; the `lander` package is available on the server) and upload
-the zip on the leaderboard page. You can submit at most five times per day. The final ranking uses 30 secret seeds
-per scenario, so do not tune your controller to the public seeds.
+The course announcement and code walkthrough clarify the submission rules below.
+The [Codabench competition](https://www.codabench.org/competitions/18638/) is live;
+the leaderboard closes on **3 December 2026 at 23:59 CET**.
+
+### Register the team
+
+- Open the course's `Book.xlsx` registration spreadsheet using an EPFL email.
+- Claim the lowest available Group ID, starting from the top; do not overwrite
+  an occupied group row.
+- Enter every team member's full name and SCIPER next to that Group ID.
+- Create and register **one Codabench account for the entire team**. Include the
+  claimed Group ID in its username, for example `lausanne_Group1`.
+- Make every team submission through that same account.
+
+### Package and test the policy
+
+Start `submission.py` from `submissions/submission_template.py`. Upload a ZIP
+containing **both `submission.py` and our complete `lander/` folder**, plus any
+helper modules. The server's provided package does not contain our implemented
+Q3/Q4 guidance and controller code, so do not rely on it to supply those changes.
+The expected archive structure is:
+
+```text
+submission.py
+lander/
+    __init__.py
+    lcvx.py
+    controllers.py
+    ...
+```
+
+Before uploading, test the actual policy on the public leaderboard seeds:
+
+```powershell
+python -m lander.evaluate --policy submission.py --split public
+```
+
+The announcement's `lander. Evaluate` contains a spacing/capitalization typo;
+the installed module is `lander.evaluate`.
+
+### Ranking and controller rules
+
+- At most **5 submissions per day**, evaluated on **10 public seeds per scenario**.
+- Final ranking uses the **last successful submission**, rerun on **30 secret
+  seeds per scenario** after the deadline. It does not select the best earlier
+  public result automatically; leave the best intended policy as the last
+  successful submission.
+- Use **convex optimization and model-based control** for the Q5 policy; no RL
+  or neural-network policies.
+- The only permitted inputs are `obs`, `info["state"]`, `info["t"]`, and `spec`.
+  Do not access simulator internals or seeds.
+- Average runtime must be **at most 50 ms per step**. Episodes exceeding that
+  limit score zero. This applies to the runtime policy, not offline Q3 experiments.
+- Submit early to check that the ZIP runs correctly on the server. Avoid tuning
+  specifically to the public seeds.
+
+The Moodle project submission is separate: it contains the report, video and
+code, as specified in `docs/Questions.pdf`.
