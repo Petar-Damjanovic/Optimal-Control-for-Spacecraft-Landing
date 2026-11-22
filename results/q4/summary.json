@@ -1,0 +1,732 @@
+{
+  "benchmark": "B2",
+  "conditions": [
+    "nominal",
+    "heavy",
+    "light",
+    "gusty",
+    "storm"
+  ],
+  "episodes_per_policy": 500,
+  "seeds_per_condition": 100,
+  "first_seed": 5000,
+  "last_seed": 5099,
+  "units": {
+    "fuel_success_s": "seconds of full main-engine thrust, successful episodes only",
+    "fuel_success_g": "grams of main propellant, successful episodes only",
+    "grams_per_full_thrust_second": 80.00000000000001,
+    "mean_policy_ms": "mean of per-episode mean policy.act times, milliseconds"
+  },
+  "comparison_note": "Differences are descriptive; successful seed subsets may differ between policies.",
+  "policies": {
+    "cascade": {
+      "label": "Cascade",
+      "source_file": "cascade_b2.json",
+      "overall": {
+        "episodes": 500,
+        "success_count": 495,
+        "success_rate": 0.99,
+        "fuel_success_s": 2.4908155958911924,
+        "fuel_success_g": 199.2652476712954,
+        "mean_policy_ms": 0.6316311961158639,
+        "mean_score": 86.73854367134466,
+        "mean_abs_vy_success": 1.1603752685917748,
+        "outcome_counts": {
+          "success": 495,
+          "off_pad": 5,
+          "hazard": 0,
+          "crash": 0,
+          "hard": 0,
+          "out": 0,
+          "timeout": 0
+        }
+      },
+      "per_condition": {
+        "nominal": {
+          "episodes": 100,
+          "success_count": 100,
+          "success_rate": 1.0,
+          "fuel_success_s": 2.404079991884644,
+          "fuel_success_g": 192.32639935077157,
+          "mean_policy_ms": 0.6053671879991219,
+          "mean_score": 87.97960004057678,
+          "mean_abs_vy_success": 1.1206337112188338,
+          "outcome_counts": {
+            "success": 100,
+            "off_pad": 0,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "heavy": {
+          "episodes": 100,
+          "success_count": 100,
+          "success_rate": 1.0,
+          "fuel_success_s": 2.622860053904597,
+          "fuel_success_g": 209.8288043123678,
+          "mean_policy_ms": 0.7830580927342661,
+          "mean_score": 86.88569973047701,
+          "mean_abs_vy_success": 1.1156692546606064,
+          "outcome_counts": {
+            "success": 100,
+            "off_pad": 0,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "light": {
+          "episodes": 100,
+          "success_count": 100,
+          "success_rate": 1.0,
+          "fuel_success_s": 2.3053043588475512,
+          "fuel_success_g": 184.42434870780414,
+          "mean_policy_ms": 0.6538036478131903,
+          "mean_score": 88.47347820576223,
+          "mean_abs_vy_success": 1.3577107772231103,
+          "outcome_counts": {
+            "success": 100,
+            "off_pad": 0,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "gusty": {
+          "episodes": 100,
+          "success_count": 97,
+          "success_rate": 0.97,
+          "fuel_success_s": 2.42271803074357,
+          "fuel_success_g": 193.81744245948565,
+          "mean_policy_ms": 0.5672377906705617,
+          "mean_score": 85.44339433079081,
+          "mean_abs_vy_success": 1.102272785201515,
+          "outcome_counts": {
+            "success": 97,
+            "off_pad": 3,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "storm": {
+          "episodes": 100,
+          "success_count": 98,
+          "success_rate": 0.98,
+          "fuel_success_s": 2.7012819440850473,
+          "fuel_success_g": 216.10255552680383,
+          "mean_policy_ms": 0.5486892613621801,
+          "mean_score": 84.91054604911643,
+          "mean_abs_vy_success": 1.1026930967155768,
+          "outcome_counts": {
+            "success": 98,
+            "off_pad": 2,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        }
+      },
+      "official_summary": {
+        "overall": {
+          "score": 86.73854367134466,
+          "n": 500,
+          "success": 0.99,
+          "off_pad": 0.01,
+          "hazard": 0.0,
+          "crash": 0.0,
+          "hard": 0.0,
+          "out": 0.0,
+          "timeout": 0.0,
+          "fuel_success": 2.4908155958911924,
+          "vy_success": 1.1603752685917748,
+          "policy_ms": 0.6316311961158639
+        },
+        "per_scenario": {
+          "nominal": {
+            "score": 87.97960004057678,
+            "n": 100,
+            "success": 1.0,
+            "off_pad": 0.0,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 2.404079991884644,
+            "vy_success": 1.1206337112188338,
+            "policy_ms": 0.6053671879991219
+          },
+          "heavy": {
+            "score": 86.88569973047701,
+            "n": 100,
+            "success": 1.0,
+            "off_pad": 0.0,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 2.6228600539045965,
+            "vy_success": 1.1156692546606064,
+            "policy_ms": 0.7830580927342661
+          },
+          "light": {
+            "score": 88.47347820576226,
+            "n": 100,
+            "success": 1.0,
+            "off_pad": 0.0,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 2.305304358847551,
+            "vy_success": 1.3577107772231103,
+            "policy_ms": 0.6538036478131903
+          },
+          "gusty": {
+            "score": 85.4433943307908,
+            "n": 100,
+            "success": 0.97,
+            "off_pad": 0.03,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 2.42271803074357,
+            "vy_success": 1.102272785201515,
+            "policy_ms": 0.5672377906705616
+          },
+          "storm": {
+            "score": 84.91054604911642,
+            "n": 100,
+            "success": 0.98,
+            "off_pad": 0.02,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 2.7012819440850477,
+            "vy_success": 1.1026930967155768,
+            "policy_ms": 0.5486892613621802
+          }
+        },
+        "wall_s": 56.463767766952515
+      }
+    },
+    "heuristic": {
+      "label": "Heuristic",
+      "source_file": "heuristic_b2.json",
+      "overall": {
+        "episodes": 500,
+        "success_count": 391,
+        "success_rate": 0.782,
+        "fuel_success_s": 1.793931645033,
+        "fuel_success_g": 143.51453160264003,
+        "mean_policy_ms": 0.013982950294509461,
+        "mean_score": 71.50148525035381,
+        "mean_abs_vy_success": 0.6096408673564492,
+        "outcome_counts": {
+          "success": 391,
+          "off_pad": 72,
+          "hazard": 0,
+          "crash": 26,
+          "hard": 10,
+          "out": 1,
+          "timeout": 0
+        }
+      },
+      "per_condition": {
+        "nominal": {
+          "episodes": 100,
+          "success_count": 96,
+          "success_rate": 0.96,
+          "fuel_success_s": 1.7650768023480976,
+          "fuel_success_g": 141.20614418784783,
+          "mean_policy_ms": 0.016860629450307793,
+          "mean_score": 87.79912290036678,
+          "mean_abs_vy_success": 0.6392606527854999,
+          "outcome_counts": {
+            "success": 96,
+            "off_pad": 4,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "heavy": {
+          "episodes": 100,
+          "success_count": 48,
+          "success_rate": 0.48,
+          "fuel_success_s": 1.7580341768016423,
+          "fuel_success_g": 140.64273414413142,
+          "mean_policy_ms": 0.01738120063810885,
+          "mean_score": 43.76317832911014,
+          "mean_abs_vy_success": 0.863533285446465,
+          "outcome_counts": {
+            "success": 48,
+            "off_pad": 19,
+            "hazard": 0,
+            "crash": 23,
+            "hard": 10,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "light": {
+          "episodes": 100,
+          "success_count": 96,
+          "success_rate": 0.96,
+          "fuel_success_s": 1.3433915566901364,
+          "fuel_success_g": 107.47132453521094,
+          "mean_policy_ms": 0.011912509645550372,
+          "mean_score": 90.04990030908584,
+          "mean_abs_vy_success": 0.47956817302231985,
+          "outcome_counts": {
+            "success": 96,
+            "off_pad": 4,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "gusty": {
+          "episodes": 100,
+          "success_count": 86,
+          "success_rate": 0.86,
+          "fuel_success_s": 1.8592680031615636,
+          "fuel_success_g": 148.74144025292512,
+          "mean_policy_ms": 0.012003910656055595,
+          "mean_score": 78.99348984760046,
+          "mean_abs_vy_success": 0.6363700860461523,
+          "outcome_counts": {
+            "success": 86,
+            "off_pad": 14,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "storm": {
+          "episodes": 100,
+          "success_count": 65,
+          "success_rate": 0.65,
+          "fuel_success_s": 2.4420249535670653,
+          "fuel_success_g": 195.36199628536525,
+          "mean_policy_ms": 0.011756501082524698,
+          "mean_score": 56.90173486560583,
+          "mean_abs_vy_success": 0.5351474885757153,
+          "outcome_counts": {
+            "success": 65,
+            "off_pad": 31,
+            "hazard": 0,
+            "crash": 3,
+            "hard": 0,
+            "out": 1,
+            "timeout": 0
+          }
+        }
+      },
+      "official_summary": {
+        "overall": {
+          "score": 71.50148525035381,
+          "n": 500,
+          "success": 0.782,
+          "off_pad": 0.144,
+          "hazard": 0.0,
+          "crash": 0.052,
+          "hard": 0.02,
+          "out": 0.002,
+          "timeout": 0.0,
+          "fuel_success": 1.793931645033,
+          "vy_success": 0.6096408673564492,
+          "policy_ms": 0.013982950294509461
+        },
+        "per_scenario": {
+          "nominal": {
+            "score": 87.79912290036678,
+            "n": 100,
+            "success": 0.96,
+            "off_pad": 0.04,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 1.7650768023480972,
+            "vy_success": 0.6392606527854999,
+            "policy_ms": 0.016860629450307793
+          },
+          "heavy": {
+            "score": 43.763178329110154,
+            "n": 100,
+            "success": 0.48,
+            "off_pad": 0.19,
+            "hazard": 0.0,
+            "crash": 0.23,
+            "hard": 0.1,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 1.7580341768016428,
+            "vy_success": 0.863533285446465,
+            "policy_ms": 0.01738120063810885
+          },
+          "light": {
+            "score": 90.04990030908584,
+            "n": 100,
+            "success": 0.96,
+            "off_pad": 0.04,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 1.3433915566901364,
+            "vy_success": 0.47956817302231985,
+            "policy_ms": 0.011912509645550372
+          },
+          "gusty": {
+            "score": 78.99348984760044,
+            "n": 100,
+            "success": 0.86,
+            "off_pad": 0.14,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 1.8592680031615636,
+            "vy_success": 0.6363700860461523,
+            "policy_ms": 0.012003910656055595
+          },
+          "storm": {
+            "score": 56.901734865605825,
+            "n": 100,
+            "success": 0.65,
+            "off_pad": 0.31,
+            "hazard": 0.0,
+            "crash": 0.03,
+            "hard": 0.0,
+            "out": 0.01,
+            "timeout": 0.0,
+            "fuel_success": 2.4420249535670653,
+            "vy_success": 0.5351474885757153,
+            "policy_ms": 0.011756501082524698
+          }
+        },
+        "wall_s": 7.591825246810913
+      }
+    },
+    "ppo": {
+      "label": "PPO",
+      "source_file": "ppo_b2.json",
+      "overall": {
+        "episodes": 500,
+        "success_count": 348,
+        "success_rate": 0.696,
+        "fuel_success_s": 3.406156946621386,
+        "fuel_success_g": 272.49255572971094,
+        "mean_policy_ms": 0.2642871061901996,
+        "mean_score": 58.527994282021375,
+        "mean_abs_vy_success": 0.2397400976820038,
+        "outcome_counts": {
+          "success": 348,
+          "off_pad": 141,
+          "hazard": 0,
+          "crash": 1,
+          "hard": 0,
+          "out": 0,
+          "timeout": 10
+        }
+      },
+      "per_condition": {
+        "nominal": {
+          "episodes": 100,
+          "success_count": 93,
+          "success_rate": 0.93,
+          "fuel_success_s": 3.325316746558954,
+          "fuel_success_g": 266.0253397247164,
+          "mean_policy_ms": 0.2717933554297655,
+          "mean_score": 77.34368273188547,
+          "mean_abs_vy_success": 0.21949699943414538,
+          "outcome_counts": {
+            "success": 93,
+            "off_pad": 5,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 2
+          }
+        },
+        "heavy": {
+          "episodes": 100,
+          "success_count": 82,
+          "success_rate": 0.82,
+          "fuel_success_s": 2.8701726414544915,
+          "fuel_success_g": 229.61381131635935,
+          "mean_policy_ms": 0.2664981377248061,
+          "mean_score": 70.79463406306691,
+          "mean_abs_vy_success": 0.47686956014211584,
+          "outcome_counts": {
+            "success": 82,
+            "off_pad": 16,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 2
+          }
+        },
+        "light": {
+          "episodes": 100,
+          "success_count": 100,
+          "success_rate": 1.0,
+          "fuel_success_s": 3.96940810286887,
+          "fuel_success_g": 317.55264822950966,
+          "mean_policy_ms": 0.26417311429067425,
+          "mean_score": 80.15295948565564,
+          "mean_abs_vy_success": 0.05483223794552032,
+          "outcome_counts": {
+            "success": 100,
+            "off_pad": 0,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 0
+          }
+        },
+        "gusty": {
+          "episodes": 100,
+          "success_count": 49,
+          "success_rate": 0.49,
+          "fuel_success_s": 3.346158090853417,
+          "fuel_success_g": 267.69264726827345,
+          "mean_policy_ms": 0.2612342567099253,
+          "mean_score": 42.3124734165445,
+          "mean_abs_vy_success": 0.25292632652788744,
+          "outcome_counts": {
+            "success": 49,
+            "off_pad": 49,
+            "hazard": 0,
+            "crash": 0,
+            "hard": 0,
+            "out": 0,
+            "timeout": 2
+          }
+        },
+        "storm": {
+          "episodes": 100,
+          "success_count": 24,
+          "success_rate": 0.24,
+          "fuel_success_s": 3.3263102773452804,
+          "fuel_success_g": 266.10482218762246,
+          "mean_policy_ms": 0.2577366667958268,
+          "mean_score": 22.036221712954344,
+          "mean_abs_vy_success": 0.25151730499540764,
+          "outcome_counts": {
+            "success": 24,
+            "off_pad": 71,
+            "hazard": 0,
+            "crash": 1,
+            "hard": 0,
+            "out": 0,
+            "timeout": 4
+          }
+        }
+      },
+      "official_summary": {
+        "overall": {
+          "score": 58.527994282021375,
+          "n": 500,
+          "success": 0.696,
+          "off_pad": 0.282,
+          "hazard": 0.0,
+          "crash": 0.002,
+          "hard": 0.0,
+          "out": 0.0,
+          "timeout": 0.02,
+          "fuel_success": 3.406156946621386,
+          "vy_success": 0.2397400976820038,
+          "policy_ms": 0.2642871061901996
+        },
+        "per_scenario": {
+          "nominal": {
+            "score": 77.34368273188547,
+            "n": 100,
+            "success": 0.93,
+            "off_pad": 0.05,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.02,
+            "fuel_success": 3.3253167465589533,
+            "vy_success": 0.21949699943414538,
+            "policy_ms": 0.2717933554297655
+          },
+          "heavy": {
+            "score": 70.79463406306691,
+            "n": 100,
+            "success": 0.82,
+            "off_pad": 0.16,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.02,
+            "fuel_success": 2.8701726414544915,
+            "vy_success": 0.47686956014211584,
+            "policy_ms": 0.2664981377248061
+          },
+          "light": {
+            "score": 80.15295948565566,
+            "n": 100,
+            "success": 1.0,
+            "off_pad": 0.0,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.0,
+            "fuel_success": 3.9694081028688704,
+            "vy_success": 0.05483223794552032,
+            "policy_ms": 0.2641731142906743
+          },
+          "gusty": {
+            "score": 42.31247341654449,
+            "n": 100,
+            "success": 0.49,
+            "off_pad": 0.49,
+            "hazard": 0.0,
+            "crash": 0.0,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.02,
+            "fuel_success": 3.346158090853417,
+            "vy_success": 0.25292632652788744,
+            "policy_ms": 0.26123425670992534
+          },
+          "storm": {
+            "score": 22.036221712954344,
+            "n": 100,
+            "success": 0.24,
+            "off_pad": 0.71,
+            "hazard": 0.0,
+            "crash": 0.01,
+            "hard": 0.0,
+            "out": 0.0,
+            "timeout": 0.04,
+            "fuel_success": 3.32631027734528,
+            "vy_success": 0.25151730499540764,
+            "policy_ms": 0.2577366667958268
+          }
+        },
+        "wall_s": 44.751370668411255
+      }
+    }
+  },
+  "comparisons": {
+    "cascade_vs_heuristic": {
+      "overall": {
+        "success_rate_difference_pp": 20.799999999999997,
+        "fuel_success_s_difference": 0.6968839508581923,
+        "fuel_success_g_difference": 55.75071606865538,
+        "mean_policy_ms_difference": 0.6176482458213545
+      },
+      "per_condition": {
+        "nominal": {
+          "success_rate_difference_pp": 4.0000000000000036,
+          "fuel_success_s_difference": 0.6390031895365464,
+          "fuel_success_g_difference": 51.12025516292374,
+          "mean_policy_ms_difference": 0.5885065585488142
+        },
+        "heavy": {
+          "success_rate_difference_pp": 52.0,
+          "fuel_success_s_difference": 0.8648258771029547,
+          "fuel_success_g_difference": 69.18607016823637,
+          "mean_policy_ms_difference": 0.7656768920961572
+        },
+        "light": {
+          "success_rate_difference_pp": 4.0000000000000036,
+          "fuel_success_s_difference": 0.9619128021574148,
+          "fuel_success_g_difference": 76.9530241725932,
+          "mean_policy_ms_difference": 0.64189113816764
+        },
+        "gusty": {
+          "success_rate_difference_pp": 10.999999999999998,
+          "fuel_success_s_difference": 0.5634500275820065,
+          "fuel_success_g_difference": 45.07600220656053,
+          "mean_policy_ms_difference": 0.5552338800145061
+        },
+        "storm": {
+          "success_rate_difference_pp": 32.99999999999999,
+          "fuel_success_s_difference": 0.259256990517982,
+          "fuel_success_g_difference": 20.740559241438575,
+          "mean_policy_ms_difference": 0.5369327602796554
+        }
+      }
+    },
+    "cascade_vs_ppo": {
+      "overall": {
+        "success_rate_difference_pp": 29.400000000000006,
+        "fuel_success_s_difference": -0.9153413507301935,
+        "fuel_success_g_difference": -73.22730805841553,
+        "mean_policy_ms_difference": 0.3673440899256643
+      },
+      "per_condition": {
+        "nominal": {
+          "success_rate_difference_pp": 6.999999999999995,
+          "fuel_success_s_difference": -0.9212367546743101,
+          "fuel_success_g_difference": -73.69894037394482,
+          "mean_policy_ms_difference": 0.3335738325693564
+        },
+        "heavy": {
+          "success_rate_difference_pp": 18.000000000000004,
+          "fuel_success_s_difference": -0.2473125875498945,
+          "fuel_success_g_difference": -19.785007003991552,
+          "mean_policy_ms_difference": 0.51655995500946
+        },
+        "light": {
+          "success_rate_difference_pp": 0.0,
+          "fuel_success_s_difference": -1.6641037440213187,
+          "fuel_success_g_difference": -133.12829952170551,
+          "mean_policy_ms_difference": 0.3896305335225161
+        },
+        "gusty": {
+          "success_rate_difference_pp": 48.0,
+          "fuel_success_s_difference": -0.9234400601098471,
+          "fuel_success_g_difference": -73.8752048087878,
+          "mean_policy_ms_difference": 0.3060035339606364
+        },
+        "storm": {
+          "success_rate_difference_pp": 74.0,
+          "fuel_success_s_difference": -0.6250283332602331,
+          "fuel_success_g_difference": -50.002266660818634,
+          "mean_policy_ms_difference": 0.2909525945663533
+        }
+      }
+    }
+  }
+}

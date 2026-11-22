@@ -127,12 +127,56 @@ scripts or LaTeX dependencies are needed to regenerate these figures.
 
 The written report is maintained separately in the Overleaf project.
 
-## Running later questions
+## Reproducing Question 4
+
+The three required methods in `lander/controllers.py` implement the initial
+time search, shrinking-horizon replanning and PD tracking. The simulator,
+attitude/terminal controllers, benchmark conditions and both supplied baselines
+are unchanged. Install the full `requirements.txt` for Box2D and the provided
+PPO runtime; the PPO model is already included in `models/` and is evaluated
+without retraining.
+
+Run the policies one after another from the project root. Each command evaluates
+all five B2 conditions on the same 100 seeds, 5000 through 5099, giving 500
+episodes per policy and 1500 episodes in total. These are the commands and
+thread settings used for the recorded results:
 
 ```powershell
-# Benchmark B2 (Question 4), after implementing the controller TODOs
-python -m lander.evaluate --policy lander.controllers:make_cascade --benchmark b2 --n 100
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+New-Item -ItemType Directory -Force results/q4 | Out-Null
+$env:OMP_NUM_THREADS = "1"
+$env:MKL_NUM_THREADS = "1"
+$env:OPENBLAS_NUM_THREADS = "1"
+.\.venv\Scripts\python.exe -m lander.evaluate --policy lander.controllers:make_cascade --benchmark b2 --n 100 --processes 2 --out results/q4/cascade_b2.json
+.\.venv\Scripts\python.exe -m lander.evaluate --policy submissions/baseline_heuristic.py --benchmark b2 --n 100 --processes 2 --out results/q4/heuristic_b2.json
+.\.venv\Scripts\python.exe -m lander.evaluate --policy submissions/baseline_ppo.py --benchmark b2 --n 100 --processes 2 --out results/q4/ppo_b2.json
 ```
+
+Use a different `--out` path to retain the saved reference runs. Each JSON
+contains all 500 episode records and the supplied evaluator's overall and
+per-condition summaries. `results/q4/experiment.json` records the commands,
+versions, execution settings and source/model hashes used for these runs.
+`b2_comparison.csv` and `summary.json` contain the derived comparisons.
+
+The recorded success counts are 495/500 for the cascade, 391/500 for the
+heuristic and 348/500 for PPO. Interpret the evaluator's metrics as follows:
+
+- `fuel_success` averages main-engine use over successful episodes only, in
+  equivalent seconds at full thrust. Multiply by `1000 * P.alpha * P.F = 80`
+  to obtain grams, as displayed in the report and comparison CSV. Successful
+  seed subsets differ between policies.
+- `policy_ms` is the mean of the per-episode average `act` time in milliseconds.
+  It includes online optimization and excludes policy construction/model loading
+  and physics. Timings depend on the machine; saved values are the original
+  measurements. Running policies sequentially avoids competition between them.
+- Failure categories are the supplied evaluator's outcomes. Their counts can be
+  recomputed directly from the raw `episodes` arrays.
+
+The supplied `lander.evaluate.summarize` function recomputes the official
+summaries from the raw episode records. No report-building tools are needed to
+run or inspect B2.
+
+## Running later questions
 
 ### Question 5: challenge evaluation
 
