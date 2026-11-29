@@ -1,0 +1,18 @@
+Case A: t_f* = 2.9054 s, planned fuel 155.55 g, max relative gap 5.51e-06 (certified True), 37 solves in the search
+  thrust: 26 intervals at rho1, 13 at rho2, 1 in between (switch at t = 1.889 s)
+Case A sweep over the search interval [0.50, 20.00] s (160 samples): feasible for t_f in [2.95, 17.67] s, 0 of 121 feasible samples not certified, fuel at the longest feasible t_f 799.2 g
+  shortest feasible t_f on the fine grid: 2.895 s with 155.73 g; optimum 2.905 s with 155.55 g
+  for t_f > 6 s the optimal fuel grows by 43.6 g per extra second of flight
+Case A, plan flown open loop in the point-mass simulator (RK4, 40 substeps per interval):
+  accel : terminal position error 1.059e-08 m, velocity error 2.010e-09 m/s, fuel 155.56 g (plan 155.55 g), thrust violation 0.023 N
+  thrust: terminal position error 1.212e-02 m, velocity error 1.295e-02 m/s, fuel 155.62 g (plan 155.55 g), thrust violation 0.000 N
+
+Case B, minimum fuel: no feasible t_f in the search (25 solves); extra 121-point sweep of [0.50, 4.25] s: 0 feasible samples
+Case B, two-stage guidance: d* = 2.4961 m at t_f = 3.649 s; stage 2: |x_N| = 2.4971 m, fuel 169.99 g of 170 g, certified True
+  stage 1 is feasible only for t_f in about [3.41, 3.86] s; 49 of 96 feasible samples there are not certified
+
+B1 certify=False: landed 20/20, 17 plans with relative gap > 1e-4 (max 0.134), max thrust violation 5.8411 N, max glide violation 2.706 mm, mean simulated fuel 139.91 g, median guidance time 0.272 s
+B1 certify=True: landed 20/20, 0 plans with relative gap > 1e-4 (max 9.24e-05), max thrust violation 0.0351 N, max glide violation 2.094 mm, mean simulated fuel 145.26 g, median guidance time 0.244 s
+Lossy plan, B1 case 4 (certify=False): t_f = 2.574 s, max relative gap 0.134, lossy intervals [13] of 40; there T_k = (0.45, 37.67) N, ||T_k|| = 37.67 N < rho1 = 43.5 N (rho1 cos(theta_max) = 37.67 N)
+  provided simulator ('accel') flies it anyway: thrust violation 5.84 N, fuel 130.28 g vs planned 130.61 g, terminal error 1.9e-08 m
+  engine clipped to [rho1, rho2]: at t_f the lander is at (-0.000, 0.130) m with velocity (0.000, 0.076) m/s instead of (0.000, 0) m at rest

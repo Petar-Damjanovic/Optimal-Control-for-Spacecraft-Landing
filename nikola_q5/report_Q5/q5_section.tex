@@ -1,0 +1,167 @@
+% ============================================================================
+% Question 5 -- replaces the Phase 3 placeholder block of the report.
+% Needs only standard packages: amsmath, amssymb, graphicx, booktabs.
+% Figures (copy them into your project's figures/ folder):
+%   figures/q5_report_gcs_row.pdf, figures/q5_report_failure.pdf
+% Citations are plain author-year text; the references to add to the
+% bibliography are listed in README.txt next to this file.
+% ============================================================================
+% Phase 3: at most 3 of the 8 report pages may be devoted to this phase.
+\question{5}{Windy Hazard Landing Challenge}
+
+\paragraph{Architecture.}
+We keep the Phase~2 cascade, add the known wind, hazard constraints and robust margins to its SOCP guidance, and
+fly the final descent with a 50~Hz convex MPC. Controller~A (GCS corridors) flies S01--S04, S06, S09 and S10;
+controller~B, our second design (SCP and a barrier filter), flies S05, S07 and S08, where it won on held-out seeds
+(selected from public map properties). Per-map settings: coasting in S01, S09; replanning every 0.8~s in S04, S06.
+
+\subquestion{5.1}{Guidance Formulation and Hazard Avoidance}
+Every 0.5~s, controller~A solves from the measured state $(\hat r,\hat v,\hat m)$, with $N=20$,
+$\Delta t=t_g/N$, $t_k=k\Delta t$, $\bar z_k=\ln(\hat m-0.9\,\alpha\rho_2t_k)$, $k=0,\dots,N-1$ (path constraints
+at nodes $k\ge1$), the SOCP $\min\,\Delta t\sum_k\sigma_k+10^3\sum\nu$ subject to
+\begin{align}
+ &r_{k+1}=r_k+\Delta t\,v_k+\tfrac{\Delta t^2}{2}a_k,\quad v_{k+1}=v_k+\Delta t\,a_k,\quad
+   z_{k+1}=z_k-\alpha\Delta t\,\sigma_k && \text{[N]}\tag{G1}\\
+ &a_k=u_k+g+\omega_ke_x,\quad\omega_k=\bar w+\tfrac{s}{10}\,(y_k+\ell)+\hat\xi\,e^{-(t_k+\Delta t/2)/\tau}
+   && \text{[A]}\tag{G2}\\
+ &\|u_k\|_2\le\sigma_k && \text{[LC]}\tag{G3}\\
+ &\rho_1e^{-\bar z_k}\bigl(1-\delta_k+\tfrac12\delta_k^2\bigr)\le\sigma_k\le0.9\,\rho_2e^{-\bar z_k}(1-\delta_k),
+   \quad\delta_k=z_k-\bar z_k && \text{[A$^+$]}\tag{G4}\\
+ &u_{y,k}\ge\sigma_k\cos25^\circ,\quad\bar z_k\le z_k\le\ln(\hat m-\alpha\rho_1t_k),\quad z_N\ge\ln m_{\rm dry}
+   && \text{[N]}\tag{G5}\\
+ &r_0=\hat r,\ v_0=\hat v,\ z_0=\ln\hat m,\qquad y_N=y_g,\ v_N=(0,-v_g),\ |x_N|\le0.5 && \text{[N]}\tag{G6}\\
+ &y_k\ge y_N,\quad r_k\in\mathcal B_{\rm map},\quad |x_k|\le0.5+\cot75^\circ\,(y_k-y_g),\quad |v_{x,k}|\le0.5
+   \ \ \text{(last nodes)} && \text{[N]}\tag{G7}\\
+ &A_{i(k)}\,r_j\le c_{i(k)}-\mu_{i(k)}+\nu_{jk},\quad j\in\{k,k+1\} && \text{[A$^+$]}\tag{G8}
+\end{align}
+with [N] natively convex, [LC] losslessly convexified, [A$^+$]/[A] conservative/non-conservative approximation.
+The shear is affine in $y$, so the dynamics stay linear; the gust is the OU conditional mean given the online
+estimate $\hat\xi$, and holding $y$ and the gust constant over a ZOH interval is [A]. Searches keep only certified
+plans ($\max_k(\sigma_k-\|u_k\|)/\sigma_k\le10^{-3}$), replans are accepted uncertified (Question~4); (G4) is the
+Taylor pair of Question~1.3(b) with $\rho_2$ derated to 90\,\%, and 25$^\circ$ keeps a margin to the tracker's
+35$^\circ$. In S01 and S09 the plan may coast: dropping the $\rho_1$ bounds in (G4)--(G5) replaces
+$\{0\}\cup[\rho_1,0.9\rho_2]$ by its convex hull, an [A] relaxation flown engine-off below half the minimum thrust.
+The gate ($v_g=1.2$~m/s) is raised above hazards near the pad; the path stays above it, below a ceiling, in an
+approach cone (last 2~s) and under 0.5~m/s laterally (last 1.5~s), so the final descent starts vertically. $t_g$
+comes from a grid and golden-section search, plus 10\,\% for the attitude.
+
+\emph{Collision avoidance (G8).} The box $B=[-R_X,R_X]\times[-R_Y,R_Y]$ misses a convex polygon $O_j$ (hazard or
+terrain) iff its centre lies outside the convex polygon $O_j\oplus B$ (exact); the free space $\mathcal F$ they
+leave is nonconvex. Once per map we cover it by 3--8 convex regions $Q_i=\{r:A_ir\le c_i\}\subset\mathcal F$ grown from
+seed points (IRIS). Choosing the side of every hazard is a shortest path in this graph of convex sets (Marcucci et
+al., 2023); we solve its convex relaxation and round it at each new search, and the rounding gap certifies the
+route (0.0\,\% in nine maps, 3.0\,\% in S07). Each chord $k\to k+1$ keeps both ends in its region $i(k)$ of the
+route, shrunk by the margins $\mu$ of 5.2, so by convexity the whole chord stays in $\mathcal F$: (G8) is a
+conservative convex restriction and the problem stays an SOCP. The ZOH arc leaves its chord by at most
+$\|a_k\|\Delta t^2/8<0.07$~m, within the margins. Without a corridor plan, SCP (Liu et al., 2018) uses the
+half-plane tangent to $O_j\oplus B$ at the point nearest the reference, also [A$^+$]; plans with $\sum\nu>10^{-3}$
+are rejected.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/q5_report_gcs_row.pdf}
+  \caption{Convex safe regions, GCS route to the gate and rounding gap in five maps of controller~A.}
+  \label{fig:q5-gcs}
+\end{figure}
+
+\emph{Final descent.} With the braking profile $v_y=-\sqrt{1+4y}$ the node heights $y_k$ are predicted, and at a
+known height the box misses every polygon iff $\underline x(y_k)\le x_k\le\overline x(y_k)$ (exact up to the
+prediction, [A]). Every 20~ms a QP (OSQP, 2--3~ms) plans the lateral motion with the predicted wind, the attitude
+lag $a_{k+1}=e^{-\Delta t/\tau_a}a_k+(1-e^{-\Delta t/\tau_a})u_k$ ($\tau_a=0.2$~s), $|u_k|\le\tan30^\circ a^{\rm
+th}_k$ and these intervals, tightened by the tube of 5.2 and softened by penalized slacks. \emph{Controller~B} uses
+SCP half-planes (with an arc-bow correction), a trust region and the hull $[0,0.9\rho_2]$ flown with 50\,\% pulses.
+
+\subquestion{5.2}{Robustification Against Uncertainty}
+The flown position deviates from the plan by $\xi=r_{\rm flown}-r_{\rm plan}$ (gust innovation and estimation
+error, engine noise, attitude lag, torque). Three layers tighten the hazard constraints, one per time scale.
+
+\noindent\textbf{Reminder (Wasserstein DRO).} For $\hat P_N=\frac1N\sum_i\delta_{\xi_i}$ and
+$\mathbb B_\varepsilon=\{Q:W_1(Q,\hat P_N)\le\varepsilon\}$, every $L$-Lipschitz loss satisfies
+$\sup_{Q\in\mathbb B_\varepsilon}\mathbb E_Q[\ell(\xi)]\le\mathbb E_{\hat P_N}[\ell(\xi)]+\varepsilon L$ (Mohajerin
+Esfahani and Kuhn, 2018); moreover $\mathrm{VaR}_\eta(Z)\le\mathrm{CVaR}_\eta(Z)=\inf_\tau\{\tau+\mathbb
+E[(Z-\tau)^+]/\eta\}$.
+
+\emph{Layer 1: Wasserstein DR-CVaR margins.} For a face $n^\top r\ge b$ ($\|n\|_2=1$) of (G8) or an SCP half-plane
+we require $Q[n^\top(r+\xi)<b]\le\eta$ for all $Q\in\mathbb B_\varepsilon$, via
+$\sup_Q\mathrm{CVaR}^Q_\eta(b-n^\top r-n^\top\xi)\le0$. For fixed $\tau$ the loss $(b-n^\top r-n^\top\xi-\tau)^+/\eta$
+is $\eta^{-1}$-Lipschitz in $\xi$; exchanging $\sup_Q$ and $\inf_\tau$ yields the sufficient affine condition
+\begin{equation}\label{eq:q5-dro}
+ n^\top r\;\ge\;b+\mu(n),\qquad \mu(n)=\mathrm{CVaR}^{\hat P_N}_\eta(-n^\top\xi)+\varepsilon/\eta .
+\end{equation}
+$\hat P_N$ holds 4000 tracking errors per map from fresh plans of the untightened loop on seeds 300--339 (disjoint
+from tuning and validation). They are heavy-tailed (99\,\% quantile at 3.2--4.1 standard deviations, 2.6 for a
+Gaussian), hence a distributionally robust margin. With $\eta=0.05$ and $\varepsilon=0.0025$~m (tuned on held-out
+seeds), $\mu$ is 0.16--0.42~m laterally and 0.08--0.23~m vertically. If the true error law lies in the ball, each face holds for the
+flown position with probability at least 95\,\% until the next replan re-centres the plan.
+
+\emph{Layer 2: stochastic tube MPC.} In the final descent, the lateral error of the closed loop with the attitude
+lag obeys a linear SDE driven by the OU innovation, the estimate error and engine noise. Its covariance is
+propagated exactly (Van Loan) and each interval shrinks by $\kappa\sigma_x(t_k)$, $\kappa=\Phi^{-1}(0.95)$
+(probabilistic reachable sets, Hewing and Zeilinger, 2018; tube MPC, Mayne et al., 2005), so each node stays in
+its free interval with probability at least 95\,\% under this Gaussian model. The tube is 0.15--0.34~m wide after
+1~s; a positive slack means it no longer fits.
+
+\emph{Layer 3: map-top barrier.} A thrust reversal during a tilt swing can make the lander climb into the stronger
+shear (S10), and the engine at 50\,\% brakes a climb at only $b=|g_y|-\rho_1\cos\theta/m$ (0.3--1.8~m/s$^2$). The engine is cut while $v_y>0$ and
+$h=y_{\rm top}-\delta-y-v_y^2/(2b)<0$ ($\delta=3$~m); the wind being horizontal, this backup gives $\ddot y=g_y$ and
+an apex below $y_{\rm top}-\delta$ (a backup control barrier function, Gurriet et al., 2020), at no fuel cost.
+Controller~B pads polygons by the drift $\frac12t_r^2(1.65\sigma_\xi+e_{\rm model})$ over its reaction time (a
+worst-case tube) and filters commands with barrier conditions $\ddot h+2\omega\dot h+\omega^2h\ge d$. All guarantees
+hold per constraint and node, not jointly, and recursive feasibility is not guaranteed: a failed replan falls back
+to longer horizons, a new search or the last valid plan.
+
+\subquestion{5.3}{Leaderboard Evaluation, Ablation Study, and Failure Analysis}
+% TODO: if the Codabench score of the final submission differs from the local public run (82.68), use it here.
+\emph{Leaderboard.} Our submission scores \textbf{82.7} in the public phase (100/100 landed, 5.0~ms per step).
+Every choice was screened on held-out seeds, confirmed on unseen ones and validated on seeds 0--199, never on public
+seeds: 82.2 there (5 failures in 2000, one hazard; the Q4 cascade scores 6.7). On 2800 never-used episodes (seeds
+600--999) the previous version held up (81.8 and 81.6 vs 81.9 on controller~A's maps); a bootstrap of the private
+phase gives 81.2--82.6 (90\,\%).
+
+\begin{table}[t]
+  \centering
+  \setlength{\tabcolsep}{3.5pt}
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{l*{10}{r}rr}
+  \toprule
+  Variant & S01 & S02 & S03 & S04 & S05 & S06 & S07 & S08 & S09 & S10 & Mean & $\Delta$ \\
+  \midrule
+  Submitted & $87.2$ & $81.2$ & $83.5^{0.5}$ & $81.4$ & $75.1$ & $82.2$ & $87.8$ & $84.3$ & $84.1$ & $75.1$ & $82.2^{0.05}$ & -- \\
+  No hazard avoid. & $87.3$ & $79.6^{2.5}$ & $83.5^{0.5}$ & $81.8$ & $-47.6^{93.5}$ & $68.7^{9.5}$ & $87.8$ & $84.4$ & $83.6$ & $-54.7^{99.0}$ & $55.4^{20.5}$ & $-26.7\pm1.2$ \\
+  No robust margins & $87.3$ & $79.8^{1.0}$ & $83.5^{0.5}$ & $81.8$ & $76.0$ & $82.3$ & $87.8$ & $84.3$ & $84.2$ & $73.3^{2.0}$ & $82.0^{0.35}$ & $-0.1\pm0.2$ \\
+  No descent MPC & $86.7$ & $78.4^{2.0}$ & $77.7^{4.5}$ & $81.8$ & $=$ & $82.4$ & $=$ & $=$ & $83.9$ & $74.1^{0.5}$ & $81.2^{0.70}$ & $-1.0\pm0.3$ \\
+  No barrier & $87.2$ & $80.1$ & $83.5^{0.5}$ & $81.5$ & $=$ & $82.2$ & $=$ & $=$ & $81.1$ & $72.5$ & $81.5^{0.05}$ & $-0.7\pm0.2$ \\
+  SCP, not GCS & $87.3$ & $80.9^{0.5}$ & $83.5^{0.5}$ & $81.7$ & $=$ & $82.2$ & $=$ & $=$ & $83.5$ & $75.8^{1.0}$ & $82.2^{0.20}$ & $+0.0\pm0.2$ \\
+  No speed cap & $86.4$ & $72.9^{4.5}$ & $83.1^{1.0}$ & $81.8$ & $=$ & $80.7^{0.5}$ & $=$ & $=$ & $83.8$ & $74.2$ & $81.0^{0.60}$ & $-1.2\pm0.3$ \\
+  No wind in plan & $87.0$ & $81.9$ & $82.6^{1.0}$ & $81.7$ & $=$ & $80.8^{0.5}$ & $=$ & $=$ & $81.8$ & $67.9$ & $81.1^{0.15}$ & $-1.1\pm0.3$ \\
+  A on all maps & $=$ & $=$ & $=$ & $=$ & $71.8^{2.5}$ & $=$ & $79.9^{0.5}$ & $81.6$ & $=$ & $=$ & $80.8^{0.35}$ & $-1.4\pm0.2$ \\
+  \bottomrule
+  \end{tabular}}
+  \caption{Ablation on seeds 0--199 (200 episodes per map): mean score, hazard-contact rate (\%) as superscript;
+  $=$: map not affected; $\Delta$: paired difference to the submission (mean $\pm$ standard error).}
+  \label{tab:q5-abl}
+\end{table}
+
+\emph{Ablation} (Table~\ref{tab:q5-abl}). Hazard avoidance is essential ($-26.7$; contacts in 20.5\,\% of the
+episodes, in S05, S06, S10), although the vertical final approach alone clears the rocks of S01, S03, S04, S09.
+Every other part removes failures: the descent MPC 13 contacts (mostly S03), the speed cap 11 (S02), the barrier 8
+crashes and exits (S09, S02, S10), the wind model 18 exits (S10), and the robust margins 6 contacts (S02, S10), a
+gain their fuel cost hides in the mean. SCP scores like GCS with 4 contacts instead of 1; controller~A would lose
+3--8 points on each map of~B.
+
+\emph{Failure analysis: S03, seed 100 (hazard).} In the last second of the approach a $3.3\sigma_\xi$ gust
+($\xi=3.9$~m/s$^2$) hits while the estimate lags by up to 2.0~m/s$^2$ (Figure~\ref{fig:q5-fail}b): the plan reaches
+the gate with $|v_x|\le0.5$~m/s, but the lander enters the final descent 2.5~m up at 1.5~m/s towards the right
+boulder. The MPC commands the maximal lateral thrust ($\approx6.3$~m/s$^2$) from its first step (c), but tilting
+from 8$^\circ$ to 25$^\circ$ takes 0.5~s and the gust keeps pushing: the net deceleration averages 1.6~m/s$^2$. At
+$t=3.74$~s, 1.0~s before contact, the 95\,\% tube stops fitting, yet the fixed vertical profile keeps descending; the
+lander peaks at $x=1.52$~m against a free bound of 1.25~m at the boulder's height, and a leg touches it. Root cause:
+a gust beyond the design quantile, plus an algorithmic weakness, as the decoupled descent does not wait when the
+lateral MPC loses its tube; coupling the vertical profile to the MPC slack is the natural next step.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/q5_report_failure.pdf}
+  \caption{S03, seed 100: (a) plans, flown path (dot: final descent; cross: contact); (b) wind; (c) descent.}
+  \label{fig:q5-fail}
+\end{figure}
