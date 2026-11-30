@@ -1,4 +1,4 @@
-"""Build a minimal Codabench archive: submission.py and complete lander/ source."""
+"""Build the earlier Q5 archive; the final v8 archive is in nikola_q5/dist/."""
 import argparse
 import hashlib
 import json

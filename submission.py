@@ -1,4 +1,4 @@
-"""Q5 entrypoint. Upload this file together with the complete lander/ folder.
+"""Earlier Q5 candidate. The final Codabench ZIP is nikola_q5/dist/submission.zip.
 
 Local evaluation: python -m lander.evaluate --policy submission.py --split train --n 20
 """

@@ -1,4 +1,4 @@
-# Question 5: submitted controller (v8)
+# Question 5: final Codabench controller (v8)
 
 Self-contained copy of the Question 5 work: it has its own `lander/` package (filled Q3/Q4 code) and does not use
 the files at the repository root. Run everything from this folder.
@@ -17,7 +17,7 @@ python -m lander.evaluate --policy submissions/submission.py --split public     
 | `submissions/wdro.py`, `wdro_errors.npz` | Wasserstein DR-CVaR margins and the tracking-error samples |
 | `submissions/landing_mpc.py` | stochastic tube MPC of the final descent |
 | `submissions/good_controller.py` | controller B (Petar's RobustLander), used in S05, S07, S08 |
-| `dist/submission.zip` | the Codabench zip (built by `scripts/make_submission_zip.py`) |
+| `dist/submission.zip` | the Codabench upload ZIP (built by `scripts/make_submission_zip.py`) |
 | `scripts/` | validation (`q5_validate.py`), ablations (`q5_ablation_runs.py`, `q5_ablation_table.py`), unseen maps (`q5_new_scenarios.py`), figures |
 | `results/` | v8 on seeds 0-199 and public, the ablations, unseen maps, baselines; write-ups in `q5_v5_report.md`, `tune_q5.md` |
 | `report_Q5/` | LaTeX of Question 5 for the report, with its figures |

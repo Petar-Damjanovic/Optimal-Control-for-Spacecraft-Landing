@@ -176,11 +176,24 @@ The supplied `lander.evaluate.summarize` function recomputes the official
 summaries from the raw episode records. No report-building tools are needed to
 run or inspect B2.
 
-## Running later questions
+## Question 5: final Codabench submission
 
-### Question 5: challenge evaluation
+The report-aligned v8 controller is in `nikola_q5/`. Upload
+`nikola_q5/dist/submission.zip`, which contains `submission.py`, its helper
+modules and data, and the complete implemented `lander/` package at the ZIP
+root. Rebuild it with `python nikola_q5/scripts/make_submission_zip.py`.
+The [Q5 README](nikola_q5/README.md) describes the controller and its saved
+training, ablation and validation results.
 
-`submission.py` is the Q5 entrypoint; its implementation is
+The rebuilt ZIP was tested from a fresh extraction on the public split:
+100/100 successful landings, mean score 82.676 and mean policy time
+2.75 ms per step on the local machine. Run the same test from an extracted
+copy of the ZIP with
+`python -m lander.evaluate --policy submission.py --split public`.
+
+### Earlier Q5 candidate (retained for reproducibility)
+
+The repository-root `submission.py` is an earlier Q5 entrypoint; its implementation is
 `lander/challenge.py`. It uses the Q3 SOCP and Q4 attitude/throttle components
 without changing their defaults, the provided simulators, or the evaluator.
 The same public-geometry/state-dependent policy is used on all ten scenarios.
@@ -223,7 +236,7 @@ with the matching policy version and plots the planned versus flown motion.
 It saves the numerical trajectories and replay details along with PDF/PNG
 figures. It does not change the policies or the official evaluator.
 
-Build the upload with `python package_q5.py`. This writes
+Build this earlier candidate with `python package_q5.py`. This writes
 `output/submissions/q5_improved_submission.zip`, containing only `submission.py`
 and the complete Python source in `lander/`; it excludes experiments, plots,
 PPO weights, tests, report tooling, caches and credentials. A separate manifest
@@ -308,7 +321,7 @@ lander/
     ...
 ```
 
-Before uploading, test the actual policy on the public leaderboard seeds:
+Before uploading, test the final policy from the extracted v8 ZIP on the public leaderboard seeds:
 
 ```powershell
 python -m lander.evaluate --policy submission.py --split public
